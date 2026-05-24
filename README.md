@@ -53,6 +53,32 @@ To perform teleoperation, simply run
 python experiments/launch_yaml.py --left_config_path=configs/yam_left.yaml --right_config_path=configs/yam_right.yaml
 ```
 
+### Meta Quest 3 teleoperation
+An alternative teleop transport uses a Meta Quest 3 headset (`rail-berkeley`/`jborbik` `oculus_reader` APK, ADB over USB-C or wifi). The `QuestYamAgent` in `gello/agents/quest_yam_agent.py` maps controller motion to YAM end-effector motion via i2rt's `Kinematics` (position-only IK by default), with per-tick joint slew limit, workspace clamp, and gripper command clipped to ≤ 0.95 (avoids the linear-3507 endstop).
+
+One-time setup:
+1. Enable developer mode on the Quest 3 (Meta Horizon app → Devices → Headset settings → Developer mode). Requires a free Meta developer organization at https://developer.oculus.com/manage/organizations/create/.
+2. Pair USB or wifi ADB (`adb devices`, `adb tcpip 5555`, `adb connect <quest-ip>:5555`).
+3. Install the teleop APK on the Quest:
+   ```
+   git clone https://github.com/jborbik/oculus_reader.git tools/oculus_reader_src
+   pip install -e tools/oculus_reader_src
+   adb install -r tools/oculus_reader_src/oculus_reader/APK/teleop-debug.apk
+   ```
+
+Dry-run validation (no robot): the agent is exercised against a MuJoCo viewer of the YAM URDF.
+```
+python gello_software/tools/quest_mj_dryrun.py --ip <quest-ip> --side r
+```
+Squeeze the right trigger to clutch in; move the controller; the rendered arm tracks. Use `--side l` for the left controller / left arm. The agent automatically force-stops the teleop APK before launching `OculusReader`, so no manual `adb` step is required.
+
+If the dry-run terminal reports `[hb] NO DATA from Quest` continuously, the Quest's teleop activity isn't foregrounded (commonly because the proximity sensor isn't depressed). Recover by manually force-stopping and re-launching the agent — the next launch will start a fresh activity:
+```
+adb -s <quest-ip>:5555 shell am force-stop com.rail.oculus.teleop
+```
+
+Quest passthrough mode backgrounds the teleop APK on this firmware. The recommended physical rig is to set the headset on a stand/desk with the proximity sensor pressed against a soft surface (folded shirt, lap), point the headset's outward cameras at the controllers, and watch the laptop screen normally.
+
 ## Data Collection
 To perform data collection for a task, update ```configs/yam_left.yaml```, mainly sections ```storage``` and ```lerobot```:
 ```bash

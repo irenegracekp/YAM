@@ -10,7 +10,7 @@ from gello.utils.logging_utils import get_molmoact_logger
 class MolmoAct(PolicyBase):
     def __init__(self):
         self.logger = get_molmoact_logger()
-        self.url = "https://d29e-71-41-244-70.ngrok-free.app/act"
+        self.url = "http://127.0.0.1:8202/act"
         self.multi_views = True
         self.action_horizon = 25
 

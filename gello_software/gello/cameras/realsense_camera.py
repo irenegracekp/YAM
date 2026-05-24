@@ -28,11 +28,37 @@ class RealSenseCamera(CameraDriver):
     def __repr__(self) -> str:
         return f"RealSenseCamera(device_id={self._device_id})"
 
-    def __init__(self, device_id: Optional[str] = None, flip: bool = False):
+    def __init__(
+        self,
+        device_id: Optional[str] = None,
+        flip: bool = False,
+        capture_width: int = 640,
+        capture_height: int = 360,
+        fps: int = 30,
+        output_width: Optional[int] = None,
+        output_height: Optional[int] = None,
+    ):
+        """RealSense color+depth camera.
+
+        Args:
+            capture_width / capture_height / fps: native sensor stream config.
+            output_width / output_height: optional post-capture resize target.
+                Set these when the dataset shape differs from the desired
+                sensor FOV (e.g. capture 1280x720 for wide FOV, output 640x360
+                to match dataset). Leave as None for no resize.
+        """
         import pyrealsense2 as rs
 
         self._device_id = device_id
         self._flip = flip
+        self._capture_size = (capture_width, capture_height)
+        self._fps = fps
+        if output_width is not None or output_height is not None:
+            ow = output_width if output_width is not None else capture_width
+            oh = output_height if output_height is not None else capture_height
+            self._output_size: Optional[Tuple[int, int]] = (ow, oh)
+        else:
+            self._output_size = None
         self._lock = threading.Lock()
         self._frame_lock = threading.Lock()
         self._warmup_frames = 15
@@ -114,8 +140,9 @@ class RealSenseCamera(CameraDriver):
             if self._device_id is not None:
                 self._config.enable_device(self._device_id)
 
-            self._config.enable_stream(rs.stream.depth, 640, 360, rs.format.z16, 30)
-            self._config.enable_stream(rs.stream.color, 640, 360, rs.format.bgr8, 30)
+            cw, ch = self._capture_size
+            self._config.enable_stream(rs.stream.depth, cw, ch, rs.format.z16, self._fps)
+            self._config.enable_stream(rs.stream.color, cw, ch, rs.format.bgr8, self._fps)
 
             self._pipeline.start(self._config)
 
@@ -159,8 +186,15 @@ class RealSenseCamera(CameraDriver):
             )
 
         if img_size is None:
-            image = cv2.cvtColor(color_image, cv2.COLOR_BGR2RGB)
-            depth = depth_image
+            if self._output_size is not None and self._output_size != self._capture_size:
+                # Constructor-configured downsample (e.g. capture 1280x720 for
+                # full sensor FOV, output 640x360 to match training dataset).
+                resized_color = cv2.resize(color_image, self._output_size, interpolation=cv2.INTER_AREA)
+                image = cv2.cvtColor(resized_color, cv2.COLOR_BGR2RGB)
+                depth = cv2.resize(depth_image, self._output_size, interpolation=cv2.INTER_NEAREST)
+            else:
+                image = cv2.cvtColor(color_image, cv2.COLOR_BGR2RGB)
+                depth = depth_image
         else:
             resized_color = cv2.resize(color_image, img_size)
             image = cv2.cvtColor(resized_color, cv2.COLOR_BGR2RGB)

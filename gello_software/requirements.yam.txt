@@ -1,0 +1,21 @@
+# Trimmed gello_software requirements for YAM-only deployment.
+# Removed: pyspacemouse (alt teleop), pure-python-adb (Quest/Oculus),
+#          ur-rtde (UR robots), xarm + xarm-python-sdk (xArm robots).
+# Kept everything else needed by YAM camera/robot launchers and configs.
+dm_control
+json-numpy
+omegaconf==2.3.0
+opencv-python
+Pillow
+pin==3.7.0
+pygame
+PyQt6
+pyquaternion
+pyrealsense2
+pyzmq
+quaternion
+setuptools
+tyro
+zmq
+numpy-quaternion
+termcolor

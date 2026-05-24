@@ -1,12 +1,21 @@
 # cameras
+# Output is 640x360 @ 30 fps on every camera to match the
+# allenai/20012026-charging-04 dataset (LeRobot bi_yam_follower).
+# Top/front camera captures at native 1280x720 for full 16:9 sensor FOV,
+# then downsamples to 640x360 (the 640x360 native mode on D4xx is a
+# center crop of 720p with narrower FOV, which would not match the dataset).
 sensors:
   cameras:
     left_camera:
-      device_id: "218722270092"
+      device_id: "353322270550"
     front_camera:
-      device_id: "336222076815"
+      device_id: "923322071916"
+      capture_width: 1280
+      capture_height: 720
+      output_width: 640
+      output_height: 360
     right_camera:
-      device_id: "218622276072"
+      device_id: "353322271069"
 
 # robot info
 robot:
@@ -21,7 +30,7 @@ agent:
     joint_offsets: [3.14159, 3.14159, 3.14159, 3.14159, 3.14159, 3.14159]
     joint_signs: [1.0, -1.0, -1.0, -1.0, 1.0, 1.0]
     gripper_config: [7, 55.869140625, 108.369140625]
-  start_joints: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+  start_joints: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 hz: 30
 max_steps: 1000
 
@@ -38,7 +47,7 @@ storage:
   episodes: 100
   base_dir: "/media/sean/Samsung980"
   task_directory: "put_on_the_cap"
-  language_instruction: "Sort the candy"
+  language_instruction: "Fold the blue shirt neatly and place it on the table"
   teleop_device: "gello" # ["oculus", "keyboard", "gello", "none"]
   save_format: "json" # ["json", "npy"]
   saver_max_workers: 2

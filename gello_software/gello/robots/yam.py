@@ -12,8 +12,8 @@ class YAMRobot(Robot):
     def __init__(self, channel="can0"):
         from i2rt.robots.get_robot import get_yam_robot
 
-        self.robot = get_yam_robot(channel=channel, gripper_type=GripperType.LINEAR_4310)
-
+        self.robot = get_yam_robot(channel=channel, gripper_type=GripperType.LINEAR_3507)
+        #self.robot = get_yam_robot(channel=channel, gripper_type=GripperType.LINEAR_3507)
         # YAM has 7 joints (6 arm joints + 1 gripper)
         self._joint_names = [
             "joint1",
